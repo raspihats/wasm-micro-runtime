@@ -580,7 +580,7 @@ fail1:
 }
 
 static bool
-wasm_runtime_exec_env_check(WASMExecEnv *exec_env)
+WASM_RUNTIME_HOT wasm_runtime_exec_env_check(WASMExecEnv *exec_env)
 {
     return exec_env && exec_env->module_inst && exec_env->wasm_stack_size > 0
            && exec_env->wasm_stack.top_boundary
@@ -2720,7 +2720,7 @@ wasm_runtime_finalize_call_function(WASMExecEnv *exec_env,
 #endif
 
 bool
-wasm_runtime_call_wasm(WASMExecEnv *exec_env,
+WASM_RUNTIME_HOT wasm_runtime_call_wasm(WASMExecEnv *exec_env,
                        WASMFunctionInstanceCommon *function, uint32 argc,
                        uint32 argv[])
 {
@@ -5107,7 +5107,7 @@ static volatile VoidFuncPtr invokeNative_Void =
 #endif
 
 bool
-wasm_runtime_invoke_native(WASMExecEnv *exec_env, void *func_ptr,
+WASM_RUNTIME_HOT wasm_runtime_invoke_native(WASMExecEnv *exec_env, void *func_ptr,
                            const WASMFuncType *func_type, const char *signature,
                            void *attachment, uint32 *argv, uint32 argc,
                            uint32 *argv_ret)
@@ -5671,7 +5671,7 @@ word_copy(uint32 *dest, uint32 *src, unsigned num)
 }
 
 bool
-wasm_runtime_invoke_native(WASMExecEnv *exec_env, void *func_ptr,
+WASM_RUNTIME_HOT wasm_runtime_invoke_native(WASMExecEnv *exec_env, void *func_ptr,
                            const WASMFuncType *func_type, const char *signature,
                            void *attachment, uint32 *argv, uint32 argc,
                            uint32 *argv_ret)
@@ -5979,7 +5979,7 @@ static V128FuncPtr invokeNative_V128 = (V128FuncPtr)(uintptr_t)invokeNative;
 __attribute__((no_sanitize_address))
 #endif
 bool
-wasm_runtime_invoke_native(WASMExecEnv *exec_env, void *func_ptr,
+WASM_RUNTIME_HOT wasm_runtime_invoke_native(WASMExecEnv *exec_env, void *func_ptr,
                            const WASMFuncType *func_type, const char *signature,
                            void *attachment, uint32 *argv, uint32 argc,
                            uint32 *argv_ret)

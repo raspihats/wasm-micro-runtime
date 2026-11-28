@@ -2,7 +2,9 @@
  * Copyright (C) 2019 Intel Corporation.  All rights reserved.
  * SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
  */
-        .text
+        /* In IRAM on the ESP32-S3 (".iram1.*" is IRAM under both
+         * ESP-IDF and Zephyr): every call into a module runs it. */
+        .section .iram1.wamr_hot_invoke, "ax"
         .align  2
         .global invokeNative
         .type   invokeNative,function

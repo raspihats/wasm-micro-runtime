@@ -2509,7 +2509,7 @@ invoke_native_with_hw_bound_check(WASMExecEnv *exec_env, void *func_ptr,
 #define invoke_native_internal invoke_native_with_hw_bound_check /* NOLINT */
 #else /* else of OS_ENABLE_HW_BOUND_CHECK */
 static inline bool
-invoke_native_internal(WASMExecEnv *exec_env, void *func_ptr,
+WASM_RUNTIME_HOT invoke_native_internal(WASMExecEnv *exec_env, void *func_ptr,
                        const WASMFuncType *func_type, const char *signature,
                        void *attachment, uint32 *argv, uint32 argc,
                        uint32 *argv_ret)
@@ -2543,7 +2543,7 @@ aot_set_stack_frame_callback(stack_frame_callback_t callback)
 #endif
 
 bool
-aot_call_function(WASMExecEnv *exec_env, AOTFunctionInstance *function,
+WASM_RUNTIME_HOT aot_call_function(WASMExecEnv *exec_env, AOTFunctionInstance *function,
                   unsigned argc, uint32 argv[])
 {
     AOTModuleInstance *module_inst = (AOTModuleInstance *)exec_env->module_inst;

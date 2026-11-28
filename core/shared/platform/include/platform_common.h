@@ -11,6 +11,18 @@ extern "C" {
 #endif
 
 #include "platform_internal.h"
+
+/* Code every call into a module runs, kept out of the instruction cache
+ * where a platform can: on an ESP32-S3 under Zephyr, IRAM (".iram1.*"),
+ * so the call costs no misses and leaves the cache to the module's own
+ * code. Elsewhere it changes nothing. */
+#ifndef WASM_RUNTIME_HOT
+#if defined(__ZEPHYR__) && defined(CONFIG_SOC_SERIES_ESP32S3)
+#define WASM_RUNTIME_HOT __attribute__((section(".iram1.wamr_hot")))
+#else
+#define WASM_RUNTIME_HOT
+#endif
+#endif
 #include "../../../config.h"
 
 #define BH_MAX_THREAD 32

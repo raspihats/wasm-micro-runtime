@@ -278,7 +278,7 @@ wasm_exec_env_restore_module_inst(
 }
 
 void
-wasm_exec_env_set_thread_info(WASMExecEnv *exec_env)
+WASM_RUNTIME_HOT wasm_exec_env_set_thread_info(WASMExecEnv *exec_env)
 {
 #if WASM_ENABLE_THREAD_MGR != 0
     os_mutex_lock(&exec_env->wait_lock);

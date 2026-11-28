@@ -381,7 +381,7 @@ fail1:
 }
 
 korp_tid
-os_self_thread()
+WASM_RUNTIME_HOT os_self_thread()
 {
     return (korp_tid)k_current_get();
 }
@@ -574,7 +574,7 @@ os_cond_signal(korp_cond *cond)
 }
 
 uint8 *
-os_thread_get_stack_boundary()
+WASM_RUNTIME_HOT os_thread_get_stack_boundary()
 {
 #if defined(CONFIG_THREAD_STACK_INFO) && !defined(CONFIG_USERSPACE)
     korp_tid thread = k_current_get();
