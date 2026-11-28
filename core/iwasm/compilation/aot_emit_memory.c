@@ -902,6 +902,30 @@ fail:
     return NULL;
 }
 
+/* The alignment a load or store is built with. Where nothing better is
+   known of its address, WAMR uses 1, and LLVM's Xtensa backend then splits
+   the access into single bytes with shifts. Espressif's Xtensa cores load
+   and store at any address in hardware (core-isa.h: XCHAL_UNALIGNED_LOAD_HW
+   and XCHAL_UNALIGNED_STORE_HW 1, no exception), so for them the access
+   takes the alignment its instruction states (memarg's align) - one
+   instruction - and an address that is not so aligned still reads and
+   writes the right bytes, only slower. Any other target as before. */
+static unsigned int
+access_align(const AOTCompContext *comp_ctx, unsigned int known_align,
+             uint32 align)
+{
+    unsigned int stated = 1u << align;
+    const char *cpu = comp_ctx->target_cpu;
+
+    if (known_align >= stated || !cpu
+        || strncmp(comp_ctx->target_arch, "xtensa", 6) != 0)
+        return known_align;
+    if (strcmp(cpu, "esp32") != 0 && strcmp(cpu, "esp32s2") != 0
+        && strcmp(cpu, "esp32s3") != 0)
+        return known_align;
+    return stated;
+}
+
 #define BUILD_PTR_CAST(ptr_type)                                           \
     do {                                                                   \
         if (!(maddr = LLVMBuildBitCast(comp_ctx->builder, maddr, ptr_type, \
@@ -918,7 +942,8 @@ fail:
             aot_set_last_error("llvm build load failed.");                \
             goto fail;                                                    \
         }                                                                 \
-        LLVMSetAlignment(value, known_align);                             \
+        LLVMSetAlignment(value,                                           \
+                         access_align(comp_ctx, known_align, align));     \
     } while (0)
 
 #define BUILD_STORE()                                                   \
@@ -928,7 +953,8 @@ fail:
             aot_set_last_error("llvm build store failed.");             \
             goto fail;                                                  \
         }                                                               \
-        LLVMSetAlignment(res, known_align);                             \
+        LLVMSetAlignment(res,                                           \
+                         access_align(comp_ctx, known_align, align));   \
     } while (0)
 
 #define BUILD_SIGN_EXT(dst_type)                                        \
