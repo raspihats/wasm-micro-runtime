@@ -2633,7 +2633,16 @@ fail:
     return false;
 }
 
-#if !defined(BH_PLATFORM_NUTTX) && !defined(BH_PLATFORM_ESP_IDF)
+/* Zephyr excluded for the same reason nuttx and esp-idf are: this merges
+   .text and .data into ONE non-executable mapping and then calls
+   os_mprotect() to make the code part executable. That is a page-table
+   operation, and on an MCU there are no page tables to change - on Xtensa
+   the two memories are different ADDRESS WINDOWS onto the same SRAM, so
+   memory allocated as data can never be fetched as instructions no matter
+   what mprotect returns. The result is a module whose code base is a data
+   address and an IllegalInstruction on the first call into it. */
+#if !defined(BH_PLATFORM_NUTTX) && !defined(BH_PLATFORM_ESP_IDF) \
+    && !defined(BH_PLATFORM_ZEPHYR)
 static bool
 try_merge_data_and_text(const uint8 **buf, const uint8 **buf_end,
                         AOTModule *module, char *error_buf,
@@ -4009,17 +4018,19 @@ load_from_sections(AOTModule *module, AOTSection *sections,
                     return false;
                 break;
             case AOT_SECTION_TYPE_TEXT:
-#if !defined(BH_PLATFORM_NUTTX) && !defined(BH_PLATFORM_ESP_IDF)
+#if !defined(BH_PLATFORM_NUTTX) && !defined(BH_PLATFORM_ESP_IDF) \
+    && !defined(BH_PLATFORM_ZEPHYR)
                 /* try to merge .data and .text, with exceptions:
                  * 1. XIP mode
                  * 2. pre-mmapped module load from aot_load_from_sections()
-                 * 3. nuttx & esp-idf: have separate region for MMAP_PROT_EXEC
+                 * 3. nuttx, esp-idf & zephyr: have separate region for
+                 *    MMAP_PROT_EXEC
                  */
                 if (!module->is_indirect_mode && is_load_from_file_buf)
                     if (!try_merge_data_and_text(&buf, &buf_end, module,
                                                  error_buf, error_buf_size))
                         LOG_WARNING("merge .data and .text sections failed");
-#endif /* ! defined(BH_PLATFORM_NUTTX) && !defined(BH_PLATFORM_ESP_IDF) */
+#endif
                 if (!load_text_section(buf, buf_end, module, error_buf,
                                        error_buf_size))
                     return false;
