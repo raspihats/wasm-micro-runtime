@@ -443,7 +443,7 @@ gc_print_stat(void *heap_ptr, int verbose)
 }
 
 void *
-gc_heap_stats(void *heap_arg, uint32 *stats, int size)
+WASM_RUNTIME_HOT gc_heap_stats(void *heap_arg, uint32 *stats, int size)
 {
     int i;
     gc_heap_t *heap = (gc_heap_t *)heap_arg;

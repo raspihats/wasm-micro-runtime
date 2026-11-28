@@ -108,7 +108,7 @@ mem_allocator_is_heap_corrupted(mem_allocator_t allocator)
 }
 
 bool
-mem_allocator_get_alloc_info(mem_allocator_t allocator, void *mem_alloc_info)
+WASM_RUNTIME_HOT mem_allocator_get_alloc_info(mem_allocator_t allocator, void *mem_alloc_info)
 {
     gc_heap_stats((gc_handle_t)allocator, mem_alloc_info, 3);
     return true;

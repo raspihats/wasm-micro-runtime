@@ -823,7 +823,7 @@ finish:
  * @return GC_TRUE if all checking passed, GC_FALSE otherwise
  */
 int
-gci_is_heap_valid(gc_heap_t *heap)
+WASM_RUNTIME_HOT gci_is_heap_valid(gc_heap_t *heap)
 {
     if (!heap)
         return GC_FALSE;
