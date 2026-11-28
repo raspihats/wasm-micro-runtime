@@ -1514,6 +1514,41 @@ create_memory_info(const AOTCompContext *comp_ctx, AOTFuncContext *func_ctx,
         }
     }
 
+    /* On Xtensa, a memory the module cannot grow is checked against
+       constants. Its size is what the module declares (after the loader's
+       own shrink), and the instance's memory is never smaller than that,
+       so each bound - the size less the access's width - can only be as
+       strict as the one the instance holds or stricter, never looser.
+       Loaded, the bounds are values a large function keeps on its stack
+       and reloads before each access; constants are immediates, and LLVM
+       drops a check an earlier one already covers. Not for a shared or an
+       imported memory, whose size the module does not fix. Any other
+       target as before. */
+    if (mem_space_unchanged && !module->possible_memory_grow
+        && strncmp(comp_ctx->target_arch, "xtensa", 6) == 0
+        && comp_ctx->comp_data->import_memory_count == 0
+        && comp_ctx->comp_data->memory_count > 0
+        && !(comp_ctx->comp_data->memories[0].flags & 0x02)) {
+        uint64 size =
+            (uint64)comp_ctx->comp_data->memories[0].num_bytes_per_page
+            * comp_ctx->comp_data->memories[0].init_page_count;
+        LLVMTypeRef type = (comp_ctx->pointer_size == sizeof(uint64))
+                               ? I64_TYPE
+                               : I32_TYPE;
+        if (size >= 16) {
+            func_ctx->mem_info[0].mem_bound_check_1byte =
+                LLVMConstInt(type, size - 1, false);
+            func_ctx->mem_info[0].mem_bound_check_2bytes =
+                LLVMConstInt(type, size - 2, false);
+            func_ctx->mem_info[0].mem_bound_check_4bytes =
+                LLVMConstInt(type, size - 4, false);
+            func_ctx->mem_info[0].mem_bound_check_8bytes =
+                LLVMConstInt(type, size - 8, false);
+            func_ctx->mem_info[0].mem_bound_check_16bytes =
+                LLVMConstInt(type, size - 16, false);
+        }
+    }
+
     return true;
 }
 
