@@ -189,7 +189,13 @@ os_mmap(void *hint, size_t size, int prot, int flags, os_file_handle file)
     if ((uint64)size >= UINT32_MAX)
         return NULL;
 
-    if (exec_mem_alloc_func)
+    /* Honour MMAP_PROT_EXEC, as the esp-idf platform does. Without this
+       every mapping goes to the executable allocator - including the AOT
+       loader's DATA sections, which it asks for with prot_exec=false - and
+       on a target where executable memory is a small dedicated arena the
+       data fills it, the text falls back to ordinary memory, and the first
+       call into the module fetches instructions from a data address. */
+    if (exec_mem_alloc_func && (prot & MMAP_PROT_EXEC))
         addr = exec_mem_alloc_func((uint32)size);
     else
         addr = BH_MALLOC(size);
