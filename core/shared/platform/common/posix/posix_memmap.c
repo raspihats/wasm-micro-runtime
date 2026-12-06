@@ -295,6 +295,13 @@ os_icache_flush(void *start, size_t len)
 {
 #if defined(__APPLE__) || defined(__MACH__)
     sys_icache_invalidate(start, len);
+#elif defined(__GNUC__) || defined(__clang__)
+    /* Code was just written to this range. Outside x86 the processor may
+       still hold what was there before in its instruction cache, and
+       nothing here is seen by the kernel that would flush it: without
+       this an AOT module can run stale instructions on arm and aarch64.
+       A no-op where the architecture keeps the caches coherent. */
+    __builtin___clear_cache((char *)start, (char *)start + len);
 #else
     (void)start;
     (void)len;
