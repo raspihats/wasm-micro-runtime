@@ -28,7 +28,7 @@ disable_mpu_rasr_xn(void)
         MPU->RNR = index;
 #ifdef MPU_RASR_XN_Msk
         if (MPU->RASR & MPU_RASR_XN_Msk) {
-            MPU->RASR |= ~MPU_RASR_XN_Msk;
+            MPU->RASR &= ~MPU_RASR_XN_Msk;
         }
 #endif
     }
