@@ -56,6 +56,17 @@ void __aeabi_memclr(void);
 void __aeabi_memcpy(void);
 void __aeabi_memmove(void);
 void __aeabi_memset(void);
+/* The aligned forms, which LLVM emits when it knows the alignment - an
+ * 8-byte-aligned clear of a local array, say. The C library that has the
+ * plain four has these too (newlib, picolibc). */
+void __aeabi_memclr4(void);
+void __aeabi_memclr8(void);
+void __aeabi_memcpy4(void);
+void __aeabi_memcpy8(void);
+void __aeabi_memmove4(void);
+void __aeabi_memmove8(void);
+void __aeabi_memset4(void);
+void __aeabi_memset8(void);
 void __aeabi_llsl(void);
 void __aeabi_llsr(void);
 void __aeabi_lmul(void);
@@ -179,6 +190,14 @@ static SymbolMap target_sym_map[] = {
     REG_SYM(__aeabi_memcpy),
     REG_SYM(__aeabi_memmove),
     REG_SYM(__aeabi_memset),
+    REG_SYM(__aeabi_memclr4),
+    REG_SYM(__aeabi_memclr8),
+    REG_SYM(__aeabi_memcpy4),
+    REG_SYM(__aeabi_memcpy8),
+    REG_SYM(__aeabi_memmove4),
+    REG_SYM(__aeabi_memmove8),
+    REG_SYM(__aeabi_memset4),
+    REG_SYM(__aeabi_memset8),
     REG_SYM(__aeabi_llsl),
     REG_SYM(__aeabi_llsr),
     REG_SYM(__aeabi_lmul),
